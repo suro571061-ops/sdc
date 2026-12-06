@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <title>РИТМ — Личный органайзер</title>
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --surface: rgba(20, 27, 45, 0.88);
+      --surface-2: rgba(30, 40, 66, 0.85);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --muted: #93a1bd;
+      --accent: #6c63ff;
+      --accent-2: #00d4aa;
+      --warm: #ff9f43;
+      --danger: #ff5c77;
+      --ok: #2ed573;
+      --radius: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(108, 99, 255, 0.22), transparent 45%),
+                  radial-gradient(circle at 85% 20%, rgba(0, 212, 170, 0.16), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-top: calc(12px + var(--safe-top));
+      padding-bottom: calc(86px + var(--safe-bottom));
+      overflow-x: hidden;
+    }
+
+    .app-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill-date {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(14px);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #5248f5);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.teal {
+      background: linear-gradient(135deg, var(--accent-2), #00a887);
+      border-color: transparent;
+      color: #061310;
+    }
+    button.active-chip {
+      background: rgba(108, 99, 255, 0.25);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .done-text {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tag-school { background: rgba(108, 99, 255, 0.22); color: #b8b3ff; }
+    .tag-code { background: rgba(0, 212, 170, 0.2); color: #72f7dc; }
+    .tag-kiraki { background: rgba(255, 159, 67, 0.22); color: #ffc68a; }
+    .tag-shabbat { background: rgba(255, 255, 255, 0.14); color: #f8fafc; }
+
+    .shabbat-banner {
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(255, 159, 67, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(13, 18, 32, 0.94);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: rgba(108, 99, 255, 0.18);
+    }
+
+    .timer-display {
+      font-size: 40px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 12px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1b243b;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="topbar">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ritmGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6C63FF"/>
+              <stop offset="100%" stop-color="#00D4AA"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="18" fill="url(#ritmGrad)"/>
+          <path d="M16 34H23L27 21L33 44L39 26L43 34H48" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="brand-title">РИТМ</div>
+          <div class="brand-sub" id="dayContextLabel">Школа • Программирование • Кираки орер • Шабат</div>
+        </div>
+      </div>
+      <div class="pill-date" id="todayDatePill"></div>
+    </div>
+
+    <!-- 1. ГЛАВНАЯ -->
+    <section id="sec-home" class="section active">
+      <div id="shabbatBanner" class="shabbat-banner" style="display:none;">
+        <div style="font-weight:800; font-size:15px;">🕯️ Режим Шабата — время отдыха и восстановления</div>
+        <div class="muted" style="margin-top:4px;">Сегодня фокус на спокойствии, прогулке, семье и перезагрузке без лишней гонки.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Прогресс дня</span>
+          <span class="tag" id="progressPctLabel">0%</span>
+        </div>
+        <div class="muted" id="progressSummaryLabel">Выполнено 0 из 0 задач</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Программирование (3/нед)</div>
+          <div class="stat-val" id="codeSessionsVal">0 / 3</div>
+          <div class="row-flex" style="margin-top:10px;">
+            <button class="teal" onclick="adjustCodeSessions(1)">+ Занятие</button>
+            <button onclick="adjustCodeSessions(-1)">−1</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Вода за сегодня</div>
+          <div class="stat-val" id="waterVal">0 / 2000 мл</div>
+          <div class="row-flex" style="margin-top:10px;">
+            <button class="primary" onclick="addWater(250)">+250 мл</button>
+            <button onclick="addWater(-250)">−250 мл</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">
+          <span>Быстрые шаблоны дня</span>
+          <span class="muted">1 тап</span>
+        </div>
+        <div class="row-flex">
+          <button onclick="applyPreset('school')">🎒 Школа</button>
+          <button onclick="applyPreset('coding')">💻 Программирование</button>
+          <button onclick="applyPreset('kiraki')">✨ Кираки орер</button>
+          <button onclick="applyPreset('shabbat')">🕯️ Шабат</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Привычки дня</span>
+          <button onclick="resetHabits()">Сброс</button>
+        </div>
+        <div id="habitsList"></div>
+      </div>
+    </section>
+
+    <!-- 2. ЗАДАЧИ И РАСПИСАНИЕ -->
+    <section id="sec-tasks" class="section">
+      <div class="card">
+        <div class="card-title"><span>Новая задача</span></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <input id="taskInput" type="text" placeholder="Например: ДЗ по математике или практика кода..." style="flex:2; min-width:180px;" />
+          <select id="taskCategory" style="flex:1; min-width:140px;">
+            <option value="school">Школа</option>
+            <option value="coding">Программирование</option>
+            <option value="kiraki">Кираки орер</option>
+            <option value="shabbat">Шабат</option>
+            <option value="personal">Личное</option>
+          </select>
+        </div>
+        <button class="primary" style="width:100%;" onclick="addTask()">Добавить задачу</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Фильтр по направлениям</span>
+        </div>
+        <div class="row-flex" id="filterChips" style="margin-bottom:12px;">
+          <button class="active-chip" data-filter="all" onclick="setFilter('all', this)">Все</button>
+          <button data-filter="school" onclick="setFilter('school', this)">Школа</button>
+          <button data-filter="coding" onclick="setFilter('coding', this)">Программирование</button>
+          <button data-filter="kiraki" onclick="setFilter('kiraki', this)">Кираки орер</button>
+          <button data-filter="shabbat" onclick="setFilter('shabbat', this)">Шабат</button>
+        </div>
+        <div id="tasksList"></div>
+      </div>
+    </section>
+
+    <!-- 3. ФИНАНСЫ -->
+    <section id="sec-finance" class="section">
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Доходы</div>
+          <div class="stat-val" style="color:var(--ok);" id="incTotal">0 ₽</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Расходы</div>
+          <div class="stat-val" style="color:var(--danger);" id="expTotal">0 ₽</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title"><span>Добавить операцию</span></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <input id="finTitle" type="text" placeholder="Описание (обед, подписка, проект...)" style="flex:2; min-width:150px;" />
+          <input id="finAmount" type="number" placeholder="Сумма" style="flex:1; min-width:100px;" />
+        </div>
+        <div class="row-flex">
+          <select id="finType" style="flex:1;">
+            <option value="expense">Расход</option>
+            <option value="income">Доход</option>
+          </select>
+          <button class="primary" onclick="addFinance()">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>История операций</span></div>
+        <div id="finList"></div>
+      </div>
+    </section>
+
+    <!-- 4. ДНЕВНИК И ЗАМЕТКИ -->
+    <section id="sec-journal" class="section">
+      <div class="card">
+        <div class="card-title"><span>Настроение и заметка</span></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <select id="moodSelect" style="flex:1;">
+            <option value="⚡ Бодрый ритм">⚡ Бодрый ритм</option>
+            <option value="💻 В потоке кода">💻 В потоке кода</option>
+            <option value="🎒 Учебный день">🎒 Учебный день</option>
+            <option value="✨ Кираки орер">✨ Кираки орер</option>
+            <option value="🕯️ Спокойный Шабат">🕯️ Спокойный Шабат</option>
+          </select>
+        </div>
+        <textarea id="noteInput" rows="3" placeholder="Запишите мысль, идею или итог дня..."></textarea>
+        <button class="primary" style="width:100%; margin-top:10px;" onclick="addNote()">Сохранить запись</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Последние записи</span></div>
+        <div id="notesList"></div>
+      </div>
+    </section>
+
+    <!-- 5. ФОКУС И УТИЛИТЫ -->
+    <section id="sec-focus" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>Таймер фокуса (Помодоро)</span>
+          <span class="tag" id="timerModeTag">25:00</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="row-flex" style="justify-content:center;">
+          <button class="primary" onclick="startTimer()">Старт</button>
+          <button onclick="pauseTimer()">Пауза</button>
+          <button onclick="resetTimer(25)">25 мин</button>
+          <button onclick="resetTimer(5)">5 мин</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Генератор пароля и выбор</span></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <input id="passOutput" type="text" readonly placeholder="Нажмите «Сгенерировать»" />
+          <button class="teal" onclick="genPassword()">Сгенерировать</button>
+        </div>
+        <div class="row-flex">
+          <button onclick="flipCoin()">🪙 Монетка</button>
+          <button onclick="rollDice()">🎲 Кубик 1–6</button>
+          <span class="tag" id="randomResult">Готово к броску</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Резервная копия (JSON)</span></div>
+        <div class="row-flex">
+          <button onclick="exportData()">Экспорт данных</button>
+          <button onclick="clearAllConfirm()">Очистить всё</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-sec="sec-home" onclick="switchSec('sec-home', this)">
+      <span>🏠</span><span>Главная</span>
+    </button>
+    <button class="nav-btn" data-sec="sec-tasks" onclick="switchSec('sec-tasks', this)">
+      <span>✅</span><span>Задачи</span>
+    </button>
+    <button class="nav-btn" data-sec="sec-finance" onclick="switchSec('sec-finance', this)">
+      <span>💳</span><span>Финансы</span>
+    </button>
+    <button class="nav-btn" data-sec="sec-journal" onclick="switchSec('sec-journal', this)">
+      <span>📓</span><span>Дневник</span>
+    </button>
+    <button class="nav-btn" data-sec="sec-focus" onclick="switchSec('sec-focus', this)">
+      <span>⏱️</span><span>Фокус</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "ritm_app_state_v1";
+    const catLabels = {
+      school: { text: "Школа", cls: "tag-school" },
+      coding: { text: "Программирование", cls: "tag-code" },
+      kiraki: { text: "Кираки орер", cls: "tag-kiraki" },
+      shabbat: { text: "Шабат", cls: "tag-shabbat" },
+      personal: { text: "Личное", cls: "tag" }
+    };
+
+    const defaultState = {
+      waterMl: 500,
+      codeSessions: 1,
+      currentFilter: "all",
+      habits: [
+        { id: 1, title: "Утренняя готовность к школе", done: false },
+        { id: 2, title: "Практика кода / проект", done: false },
+        { id: 3, title: "Время для «Кираки орер»", done: false },
+        { id: 4, title: "Вечерний отдых и сон", done: false }
+      ],
+      tasks: [
+        { id: 1, text: "Подготовиться к урокам в школе", cat: "school", done: false },
+        { id: 2, text: "Занятие по программированию (1/3 на неделе)", cat: "coding", done: false },
+        { id: 3, text: "Задача по направлению «Кираки орер»", cat: "kiraki", done: false }
+      ],
+      finance: [
+        { id: 1, title: "Обед в школе", amount: 250, type: "expense" }
+      ],
+      notes: [
+        { id: 1, mood: "⚡ Бодрый ритм", text: "Настроил свой ритм: школа, программирование, Кираки орер и Шабат.", date: new Date().toLocaleDateString("ru-RU") }
+      ]
+    };
+
+    let state = loadState();
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function switchSec(secId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(secId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function addWater(delta) {
+      state.waterMl = Math.max(0, Math.min(5000, (state.waterMl || 0) + delta));
+      saveState();
+      renderHome();
+      showToast(`Вода: ${state.waterMl} мл`);
+    }
+
+    function adjustCodeSessions(delta) {
+      state.codeSessions = Math.max(0, Math.min(7, (state.codeSessions || 0) + delta));
+      saveState();
+      renderHome();
+      showToast(`Программирование: ${state.codeSessions} / 3`);
+    }
+
+    function applyPreset(kind) {
+      const presets = {
+        school: [
+          { id: Date.now() + 1, text: "Собрать рюкзак и проверить расписание школы", cat: "school", done: false },
+          { id: Date.now() + 2, text: "Сделать домашнее задание после школы", cat: "school", done: false }
+        ],
+        coding: [
+          { id: Date.now() + 3, text: "Сессия программирования: разбор темы и практика", cat: "coding", done: false },
+          { id: Date.now() + 4, text: "Закоммитить код и записать вывод", cat: "coding", done: false }
+        ],
+        kiraki: [
+          { id: Date.now() + 5, text: "Фокус на «Кираки орер» — главный шаг дня", cat: "kiraki", done: false }
+        ],
+        shabbat: [
+          { id: Date.now() + 6, text: "Шабат: тишина, отдых и восстановление сил", cat: "shabbat", done: false },
+          { id: Date.now() + 7, text: "Прогулка и тёплое общение", cat: "shabbat", done: false }
+        ]
+      };
+      const items = presets[kind] || [];
+      state.tasks.unshift(...items);
+      saveState();
+      renderTasks();
+      renderHome();
+      showToast("Шаблон добавлен в задачи");
+    }
+
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (h) h.done = !h.done;
+      saveState();
+      renderHome();
+    }
+
+    function resetHabits() {
+      state.habits.forEach(h => h.done = false);
+      saveState();
+      renderHome();
+      showToast("Привычки сброшены");
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const cat = document.getElementById("taskCategory").value;
+      const text = input.value.trim();
+      if (!text) return showToast("Введите текст задачи");
+      state.tasks.unshift({ id: Date.now(), text, cat, done: false });
+      input.value = "";
+      saveState();
+      renderTasks();
+      renderHome();
+      showToast("Задача добавлена");
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+      renderTasks();
+      renderHome();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks();
+      renderHome();
+    }
+
+    function setFilter(filter, btn) {
+      state.currentFilter = filter;
+      document.querySelectorAll("#filterChips button").forEach(b => b.classList.remove("active-chip"));
+      if (btn) btn.classList.add("active-chip");
+      renderTasks();
+    }
+
+    function addFinance() {
+      const title = document.getElementById("finTitle").value.trim();
+      const amount = parseFloat(document.getElementById("finAmount").value);
+      const type = document.getElementById("finType").value;
+      if (!title || isNaN(amount) || amount <= 0) return showToast("Укажите описание и сумму");
+      state.finance.unshift({ id: Date.now(), title, amount, type });
+      document.getElementById("finTitle").value = "";
+      document.getElementById("finAmount").value = "";
+      saveState();
+      renderFinance();
+      showToast("Операция сохранена");
+    }
+
+    function deleteFinance(id) {
+      state.finance = state.finance.filter(x => x.id !== id);
+      saveState();
+      renderFinance();
+    }
+
+    function addNote() {
+      const mood = document.getElementById("moodSelect").value;
+      const text = document.getElementById("noteInput").value.trim();
+      if (!text) return showToast("Напишите заметку");
+      state.notes.unshift({
+        id: Date.now(),
+        mood,
+        text,
+        date: new Date().toLocaleDateString("ru-RU")
+      });
+      document.getElementById("noteInput").value = "";
+      saveState();
+      renderNotes();
+      showToast("Запись добавлена");
+    }
+
+    function renderHome() {
+      const total = state.tasks.length + state.habits.length;
+      const done = state.tasks.filter(t => t.done).length + state.habits.filter(h => h.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("progressPctLabel").textContent = pct + "%";
+      document.getElementById("progressSummaryLabel").textContent = `Выполнено ${done} из ${total} пунктов`;
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("codeSessionsVal").textContent = `${state.codeSessions} / 3`;
+      document.getElementById("waterVal").textContent = `${state.waterMl} / 2000 мл`;
+
+      const isSaturday = new Date().getDay() === 6;
+      document.getElementById("shabbatBanner").style.display = isSaturday ? "block" : "none";
+
+      const habitsEl = document.getElementById("habitsList");
+      habitsEl.innerHTML = state.habits.map(h => `
+        <div class="list-item" onclick="toggleHabit(${h.id})">
+          <div class="item-left">
+            <input type="checkbox" ${h.done ? "checked" : ""} style="width:18px;height:18px;" onclick="event.stopPropagation(); toggleHabit(${h.id});" />
+            <span class="${h.done ? "done-text" : ""}">${escapeHtml(h.title)}</span>
+          </div>
+          <span class="tag">${h.done ? "Готово" : "Активно"}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderTasks() {
+      const listEl = document.getElementById("tasksList");
+      const filtered = state.currentFilter === "all"
+        ? state.tasks
+        : state.tasks.filter(t => t.cat === state.currentFilter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="muted">Задач по выбранному фильтру пока нет.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => {
+        const meta = catLabels[t.cat] || catLabels.personal;
+        return `
+          <div class="list-item">
+            <div class="item-left">
+              <input type="checkbox" ${t.done ? "checked" : ""} style="width:18px;height:18px;" onchange="toggleTask(${t.id})" />
+              <span class="${t.done ? "done-text" : ""}">${escapeHtml(t.text)}</span>
+            </div>
+            <div class="row-flex">
+              <span class="tag ${meta.cls}">${meta.text}</span>
+              <button onclick="deleteTask(${t.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFinance() {
+      const inc = state.finance.filter(x => x.type === "income").reduce((a, b) => a + b.amount, 0);
+      const exp = state.finance.filter(x => x.type === "expense").reduce((a, b) => a + b.amount, 0);
+      document.getElementById("incTotal").textContent = `${inc.toLocaleString("ru-RU")} ₽`;
+      document.getElementById("expTotal").textContent = `${exp.toLocaleString("ru-RU")} ₽`;
+
+      const listEl = document.getElementById("finList");
+      if (!state.finance.length) {
+        listEl.innerHTML = `<div class="muted">Операций пока нет.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.finance.map(item => `
+        <div class="list-item">
+          <div class="item-left">
+            <span style="font-weight:700; color:${item.type === "income" ? "var(--ok)" : "var(--danger)"}">
+              ${item.type === "income" ? "+" : "−"}${item.amount.toLocaleString("ru-RU")} ₽
+            </span>
+            <span>${escapeHtml(item.title)}</span>
+          </div>
+          <button onclick="deleteFinance(${item.id})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function renderNotes() {
+      const listEl = document.getElementById("notesList");
+      if (!state.notes.length) {
+        listEl.innerHTML = `<div class="muted">Записей пока нет.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.notes.map(n => `
+        <div class="list-item" style="flex-direction:column; align-items:flex-start;">
+          <div class="row-flex" style="width:100%; justify-content:space-between;">
+            <span class="tag">${escapeHtml(n.mood)}</span>
+            <span class="muted">${escapeHtml(n.date)}</span>
+          </div>
+          <div style="margin-top:6px; white-space:pre-wrap;">${escapeHtml(n.text)}</div>
+        </div>
+      `).join("");
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      document.getElementById("timerModeTag").textContent = `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        } else {
+          pauseTimer();
+          showToast("Время фокуса завершено!");
+        }
+      }, 1000);
+      showToast("Таймер запущен");
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer(mins) {
+      pauseTimer();
+      timerSeconds = mins * 60;
+      updateTimerUI();
+    }
+
+    function genPassword() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+      let out = "";
+      for (let i = 0; i < 14; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      document.getElementById("passOutput").value = out;
+      showToast("Пароль создан");
+    }
+
+    function flipCoin() {
+      const res = Math.random() < 0.5 ? "Орёл" : "Решка";
+      document.getElementById("randomResult").textContent = `🪙 ${res}`;
+    }
+
+    function rollDice() {
+      const res = Math.floor(Math.random() * 6) + 1;
+      document.getElementById("randomResult").textContent = `🎲 Выпало: ${res}`;
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ritm-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Резервная копия скачана");
+    }
+
+    function clearAllConfirm() {
+      state = structuredClone(defaultState);
+      saveState();
+      renderAll();
+      showToast("Данные сброшены к начальным");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderAll() {
+      const now = new Date();
+      document.getElementById("todayDatePill").textContent = now.toLocaleDateString("ru-RU", {
+        weekday: "short", day: "numeric", month: "short"
+      });
+      renderHome();
+      renderTasks();
+      renderFinance();
+      renderNotes();
+      updateTimerUI();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

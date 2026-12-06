@@ -1,0 +1,18 @@
+{
+  "name": "ritm-app",
+  "version": "1.0.0",
+  "description": "РИТМ — личный органайзер, расписание, финансы, дневник и инструменты",
+  "private": true,
+  "scripts": {
+    "cap:init": "cap sync android",
+    "android:debug": "cd android && ./gradlew assembleDebug",
+    "android:release": "cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
